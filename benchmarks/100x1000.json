@@ -1,0 +1,280 @@
+{
+  "schema": "edgefleet-benchmark-v1",
+  "synthetic": true,
+  "scenario": {
+    "schema": "edgefleet-scenario-v1",
+    "synthetic": true,
+    "seed": 72,
+    "devices": 100,
+    "ticks": 1000,
+    "faults": true
+  },
+  "environment": {
+    "python": "3.12.16",
+    "sqlite": "3.55.0",
+    "system": "Linux",
+    "machine": "x86_64"
+  },
+  "seed": {
+    "deliveries": 100040,
+    "inserted": 99990,
+    "duplicates": 50
+  },
+  "replay_after_reopen": {
+    "deliveries": 100040,
+    "inserted": 0,
+    "duplicates": 100040
+  },
+  "committed_samples": 99990,
+  "sqlite_quick_check": "ok",
+  "fixture_status": {
+    "schema": "edgefleet-fixture-status-v1",
+    "synthetic": true,
+    "state": "verified_exact",
+    "committed_rows": 99990,
+    "verification": {
+      "exact_rows": 99990,
+      "expected_rows": 99990,
+      "extra_rows": 0,
+      "missing_rows": 0,
+      "payload_mismatches": 0,
+      "receipt_mismatches": 0
+    }
+  },
+  "timings_ms": {
+    "seed_generation_and_ingest": 11217.559,
+    "reopen": 0.687,
+    "replay_generation_and_deduplication": 10267.918
+  },
+  "database_and_sidecars_bytes": 30740480,
+  "process_peak_rss_bytes": 125390848,
+  "windows": [
+    {
+      "id": "unsettled_backlog",
+      "window": [
+        30,
+        45,
+        44
+      ],
+      "runs": 5,
+      "query_and_analytics_ms": [
+        91.377,
+        28.929,
+        34.449,
+        35.056,
+        35.671
+      ],
+      "median_ms": 35.056,
+      "expected_transport_counts": {
+        "baseline": {
+          "expected": 750,
+          "received": 750,
+          "missing": 0,
+          "pending": 0,
+          "delayed": 0
+        },
+        "candidate": {
+          "expected": 750,
+          "received": 735,
+          "missing": 11,
+          "pending": 4,
+          "delayed": 0
+        }
+      },
+      "decision": {
+        "state": "hold",
+        "evidence_gaps": [
+          "candidate_device_coverage",
+          "candidate_pending"
+        ],
+        "regressions": [],
+        "advisory_only": true
+      }
+    },
+    {
+      "id": "settled_backlog",
+      "window": [
+        30,
+        45,
+        75
+      ],
+      "runs": 5,
+      "query_and_analytics_ms": [
+        44.2,
+        37.451,
+        29.816,
+        35.844,
+        41.708
+      ],
+      "median_ms": 37.451,
+      "expected_transport_counts": {
+        "baseline": {
+          "expected": 750,
+          "received": 750,
+          "missing": 0,
+          "pending": 0,
+          "delayed": 0
+        },
+        "candidate": {
+          "expected": 750,
+          "received": 750,
+          "missing": 0,
+          "pending": 0,
+          "delayed": 15
+        }
+      },
+      "decision": {
+        "state": "review",
+        "evidence_gaps": [],
+        "regressions": [],
+        "advisory_only": true
+      }
+    },
+    {
+      "id": "dropout",
+      "window": [
+        50,
+        70,
+        90
+      ],
+      "runs": 5,
+      "query_and_analytics_ms": [
+        61.056,
+        42.264,
+        40.059,
+        48.114,
+        46.715
+      ],
+      "median_ms": 46.715,
+      "expected_transport_counts": {
+        "baseline": {
+          "expected": 1000,
+          "received": 990,
+          "missing": 10,
+          "pending": 0,
+          "delayed": 0
+        },
+        "candidate": {
+          "expected": 1000,
+          "received": 1000,
+          "missing": 0,
+          "pending": 0,
+          "delayed": 0
+        }
+      },
+      "decision": {
+        "state": "hold",
+        "evidence_gaps": [
+          "baseline_device_coverage"
+        ],
+        "regressions": [],
+        "advisory_only": true
+      }
+    },
+    {
+      "id": "degraded",
+      "window": [
+        100,
+        135,
+        145
+      ],
+      "runs": 5,
+      "query_and_analytics_ms": [
+        74.378,
+        85.126,
+        84.707,
+        86.379,
+        105.538
+      ],
+      "median_ms": 85.126,
+      "expected_transport_counts": {
+        "baseline": {
+          "expected": 1750,
+          "received": 1750,
+          "missing": 0,
+          "pending": 0,
+          "delayed": 0
+        },
+        "candidate": {
+          "expected": 1750,
+          "received": 1750,
+          "missing": 0,
+          "pending": 0,
+          "delayed": 0
+        }
+      },
+      "decision": {
+        "state": "block",
+        "evidence_gaps": [],
+        "regressions": [
+          "accuracy_drop",
+          "latency_regression",
+          "class_accuracy_drop_normal",
+          "class_accuracy_drop_warm",
+          "class_accuracy_drop_humid"
+        ],
+        "advisory_only": true
+      }
+    },
+    {
+      "id": "full_experiment",
+      "window": [
+        0,
+        1000,
+        1030
+      ],
+      "runs": 3,
+      "query_and_analytics_ms": [
+        3974.233,
+        3415.394,
+        3360.661
+      ],
+      "median_ms": 3415.394,
+      "expected_transport_counts": {
+        "baseline": {
+          "expected": 50000,
+          "received": 49990,
+          "missing": 10,
+          "pending": 0,
+          "delayed": 0
+        },
+        "candidate": {
+          "expected": 50000,
+          "received": 50000,
+          "missing": 0,
+          "pending": 0,
+          "delayed": 15
+        }
+      },
+      "decision": {
+        "state": "review",
+        "evidence_gaps": [],
+        "regressions": [],
+        "advisory_only": true
+      }
+    }
+  ],
+  "multiresolution_scan": {
+    "query_and_scan_ms": 6310.252,
+    "windows": 99,
+    "counts": {
+      "block": 6,
+      "hold": 6,
+      "review": 87
+    },
+    "global_state": "review",
+    "investigation_state": "block",
+    "worst_local": {
+      "start": 105,
+      "end_exclusive": 135,
+      "as_of": 1030
+    },
+    "blocking_spans": [
+      {
+        "start": 75,
+        "end_exclusive": 180
+      }
+    ]
+  },
+  "limitations": "Fresh local temporary file, single process, warm repeated queries, no network or real inference. Peak RSS is process-wide; timing varies with host load."
+}
