@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>EdgeFleet Reliability Studio</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a href="#workspace" class="skip-link">Skip to analysis</a>
+<header class="topbar">
+  <a class="brand" href="./"><span class="mark" aria-hidden="true">EF</span><span>EdgeFleet<span class="brand-sub">RELIABILITY STUDIO</span></span></a>
+  <div class="mode"><span class="status-dot" aria-hidden="true"></span><span id="mode-label">Synthetic replay</span></div>
+</header>
+<main id="workspace" tabindex="-1">
+  <section class="intro">
+    <div><p class="eyebrow">SYNTHETIC FLEET / QUALITY ENGINEERING</p><h1>Know when the next model<br class="desktop"> is <em>not</em> ready.</h1>
+    <p class="lede">Analyze fictional environmental telemetry, trace missing or delayed readings, and evaluate a candidate edge model against a baseline.</p></div>
+    <aside class="intro-note"><span class="eyebrow">EVIDENCE, NOT GUESSWORK</span><p>All devices, labels, timings and inference results are simulated. Decisions are advisory, not device commands or deployment approval.</p></aside>
+  </section>
+  <section id="load-error" class="notice" role="alert" hidden>Could not load the synthetic fixture. Serve the docs directory over HTTP, or reload this page.</section>
+  <nav id="walkthrough" class="walkthrough" aria-label="Two-minute investigation guide" hidden>
+    <div class="panel-head"><div><p class="eyebrow">START HERE / FOUR FAILURE STORIES</p><h2>Can you trust the result?</h2></div><span class="muted">Each case is reproducible and inspectable.</span></div>
+    <div class="story-grid">
+      <a class="story-card" href="#replay-control"><span class="story-index">01 · DELIVERY</span><strong>11 missing → 15 arrived late</strong><span>Start the replay; scrub receipt ticks 44 to 69.</span><span class="story-link">Trace receipt time ↘</span></a>
+      <a class="story-card" href="#scan-panel"><span class="story-index">02 · REGRESSION</span><strong>Healthy average, 6 blocks</strong><span>Compare the 1,000-tick summary with overlapping windows.</span><span class="story-link">Inspect the worst slice ↘</span></a>
+      <a class="story-card" href="#label-panel"><span class="story-index">03 · GROUND TRUTH</span><strong>100% early → 80% settled</strong><span>Switch cutoff 63 to 91; missing wrong labels change the result.</span><span class="story-link">Reveal late labels ↘</span></a>
+      <a class="story-card" href="#transport-panel"><span class="story-index">04 · RETRY SAFETY</span><strong>296 committed → 590 recovered</strong><span>Reopen the durable client journal after a lost acknowledgement.</span><span class="story-link">Audit the restart ↘</span></a>
+    </div>
+    <p class="story-foot">These numbers are outputs of different fictional experiments, not actual hardware, model or production results. Each section identifies its own fixture and receipt cutoff.</p>
+  </nav>
+  <section class="console" aria-label="Scenario controls">
+    <div class="panel-head"><div><p class="eyebrow">REPLAY CONTROL</p><h2>Investigate a scenario</h2></div><span class="chip">OBSERVATION TIME ≠ RECEIPT TIME</span></div>
+    <div id="presets" class="presets" role="group" aria-label="Scenario presets"></div>
+    <div id="replay-control" class="replay-control" tabindex="-1">
+      <div><p class="eyebrow">TIME-TRAVEL INVESTIGATION</p><p class="muted">Follow sensor-001's delayed readings through receipt ticks 44–75. Scrub to see only evidence available at that tick.</p></div>
+      <button type="button" id="begin-replay" class="secondary">Replay delayed arrivals</button>
+      <div id="replay-slider-wrap" class="slider-wrap" hidden><label for="replay-slider">Receipt cutoff <output id="replay-tick" for="replay-slider">44</output></label><input id="replay-slider" type="range" min="44" max="75" step="1" value="44"><div class="slider-labels"><span>44 · Backlog</span><span>75 · Settled</span></div></div>
+    </div>
+    <form id="live-form" hidden>
+      <p id="local-status" class="muted" role="status">Checking local fixture verification…</p>
+      <p class="muted">Custom local investigation: up to 240 observation ticks; report and device trace use one database snapshot.</p>
+      <div class="form-grid"><label>Start tick <input type="number" name="start" min="0" required value="100"></label><label>End (exclusive) <input type="number" name="end" min="1" required value="135"></label><label>As of tick <input type="number" name="asof" min="0" required value="145"></label><label>Trace device <input type="text" name="device" maxlength="32" required value="sensor-001"></label><button type="submit" class="solid">Query local API</button></div>
+      <p id="live-error" role="status" class="muted"></p>
+    </form>
+  </section>
+  <section id="report" aria-label="Analysis result" hidden>
+    <div class="report-heading"><div><p class="eyebrow">CURRENT VIEW</p><h2 id="view-title"></h2><p id="window" class="muted"></p></div><button id="download" type="button" class="secondary">Export evidence JSON ↓</button></div>
+    <section id="decision" class="decision" aria-live="polite">
+      <div class="decision-main"><span class="eyebrow">SIMULATED RELEASE GATE</span><h3 id="decision-title"></h3><p id="decision-detail"></p></div>
+      <div class="reason-box"><span class="eyebrow">DECISION EVIDENCE</span><ul id="decision-reasons"></ul></div>
+    </section>
+    <div id="kpis" class="kpi-grid"></div>
+    <div class="two-panels">
+      <section class="panel"><div class="panel-head"><div><p class="eyebrow">MODEL COMPARISON</p><h2>Quality by class</h2></div><div class="legend"><span class="base-key">Baseline</span><span class="cand-key">Candidate</span></div></div><p class="muted" id="mix-note"></p><div id="class-bars" class="class-bars"></div><div class="table-wrap" tabindex="0" role="region" aria-label="Model comparison metrics"><table id="model-table" aria-label="Model comparison metrics"><thead><tr><th scope="col">Metric</th><th scope="col">Baseline</th><th scope="col">Candidate</th></tr></thead><tbody></tbody></table></div></section>
+      <section class="panel"><div class="panel-head"><div><p class="eyebrow">INCIDENT EVIDENCE</p><h2>What went wrong</h2></div><span id="incident-count" class="chip"></span></div><ul id="incidents" class="incidents"></ul></section>
+    </div>
+    <section class="panel timeline"><div class="panel-head"><div><p class="eyebrow">24 SETTLED INTERVALS / FIXTURE OVERVIEW</p><h2>Fleet-wide regression timeline</h2></div><div class="legend"><span class="base-key">Baseline p95</span><span class="cand-key">Candidate p95</span></div></div><p class="muted">10-tick windows; the chart is the settled synthetic fixture, not a real-time feed.</p><div id="chart" aria-hidden="true" class="chart"></div><details><summary>Accessible timeline data</summary><div class="table-wrap" tabindex="0" role="region" aria-label="Settled timeline data"><table id="timeline-table" aria-label="Settled timeline data"><thead><tr><th scope="col">Ticks</th><th scope="col">Baseline p95</th><th scope="col">Candidate p95</th><th scope="col">Baseline accuracy</th><th scope="col">Candidate accuracy</th><th scope="col">Missing / delayed</th></tr></thead><tbody></tbody></table></div></details></section>
+    <section class="panel"><div class="panel-head"><div><p class="eyebrow">PER-DEVICE DIAGNOSTICS</p><h2>Trace the evidence</h2></div><label class="filter">Show <select id="device-filter"><option value="all">All devices</option><option value="baseline">Baseline</option><option value="candidate">Candidate</option><option value="anomaly">Devices with anomalies</option></select></label></div>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Per-device diagnostic results"><table id="device-table" aria-label="Per-device diagnostic results"><thead><tr><th scope="col">Device / model</th><th scope="col">Coverage</th><th scope="col">Received</th><th scope="col">Missing</th><th scope="col">Pending</th><th scope="col">Delayed</th><th scope="col">Accuracy</th><th scope="col">p95 latency</th></tr></thead><tbody></tbody></table></div><p id="filter-count" class="muted" aria-live="polite"></p>
+    </section>
+    <section id="trace-panel" class="panel trace-panel" aria-label="Device sample trace">
+      <div class="panel-head"><div><p class="eyebrow">AS-OF OBSERVATION TRACE</p><h2>Look inside one device</h2></div><label class="filter">Device <select id="trace-device"></select></label></div>
+      <p class="muted" id="trace-meta" role="status"></p>
+      <div id="trace-counts" class="trace-counts" aria-label="Observation status counts"></div>
+      <label class="filter trace-filter">Rows <select id="trace-filter"><option value="all">All observations</option><option value="anomaly">Not on time</option><option value="missing">Missing as of cutoff</option><option value="pending">Pending</option><option value="delayed">Delayed but received</option></select></label>
+      <p class="muted" id="trace-visible"></p>
+      <div class="table-wrap trace-table-wrap" tabindex="0" role="region" aria-label="Observation receipt trace"><table id="trace-table" aria-label="Observation receipt trace"><thead><tr><th scope="col">Observed tick</th><th scope="col">Status</th><th scope="col">Receipt tick</th><th scope="col">Delay ticks</th><th scope="col">Temp °C</th><th scope="col">Humidity %</th><th scope="col">Inference</th><th scope="col">Confidence</th><th scope="col">Prediction / truth</th></tr></thead><tbody></tbody></table></div>
+      <p class="muted trace-note">Missing means absent beyond the lateness allowance at this cutoff, not permanent loss. An absent observation has no visible receipt, readings, prediction or truth.</p>
+    </section>
+  </section>
+  <section id="scan-panel" tabindex="-1" class="panel scan-panel" aria-label="Multiresolution regression investigation" hidden>
+    <div class="panel-head"><div><p class="eyebrow">MULTIRESOLUTION INVESTIGATION</p><h2>What the average missed</h2><p class="muted" id="scan-meta"></p></div><button id="scan-download" class="secondary" type="button">Export scan JSON ↓</button></div>
+    <p class="muted">Compare a whole-period review with fixed 30- and 60-tick overlapping windows at one receipt cutoff. Overlap is deliberate; window counts are not unique observations or independent experiments.</p>
+    <div class="scan-summary" id="scan-summary" aria-live="polite"></div>
+    <p id="scan-spans" class="muted"></p>
+    <div class="scan-controls">
+      <label class="filter">Window status <select id="scan-filter"><option value="block">Supported regressions</option><option value="hold">Evidence gaps</option><option value="review">Review windows</option><option value="all">All windows</option></select></label>
+      <span class="muted" id="scan-visible"></span>
+    </div>
+    <div class="scan-grid"><div class="table-wrap scan-table-wrap" tabindex="0" role="region" aria-label="Multiresolution windows"><table id="scan-table" aria-label="Multiresolution windows"><thead><tr><th scope="col">Observation ticks</th><th scope="col">Gate</th><th scope="col">Accuracy drop</th><th scope="col">p95 ratio</th></tr></thead><tbody></tbody></table></div>
+      <article id="scan-inspector" class="scan-inspector" aria-label="Selected window evidence"><p class="eyebrow">WINDOW EVIDENCE</p><h3 id="scan-detail-title" aria-live="polite"></h3><p class="muted" id="scan-detail-meta"></p><ul id="scan-detail-reasons"></ul><div class="table-wrap" tabindex="0" role="region" aria-label="Selected window metrics"><table id="scan-detail-table" aria-label="Selected window metrics"><thead><tr><th scope="col">Metric</th><th scope="col">Baseline</th><th scope="col">Candidate</th></tr></thead><tbody></tbody></table></div></article>
+    </div>
+    <form id="scan-form" hidden><p class="muted">Run the same bounded detector against your local synthetic database. A range that exceeds its work budget is rejected rather than silently sampled.</p><div class="scan-form-grid"><label>Start tick<input type="number" name="start" value="0" min="0" required></label><label>End (exclusive)<input type="number" name="end" value="240" min="1" required></label><label>As-of receipt<input type="number" name="asof" value="270" min="0" required></label><button type="submit" class="solid">Run local scan</button><button type="button" id="scan-reset" class="secondary">Restore stress example</button></div><p class="muted" id="scan-error" role="status"></p></form>
+  </section>
+  <section id="label-panel" tabindex="-1" class="panel scan-panel" aria-label="Delayed ground truth investigation" hidden>
+    <div class="panel-head"><div><p class="eyebrow">MODEL QUALITY / LABEL ARRIVAL</p><h2>When 100% accuracy is misleading</h2><p class="muted">Independent four-device × 60-tick synthetic study. Predictions and truth labels are stored in separate streams.</p></div><button id="label-export" class="secondary" type="button">Export label evidence ↓</button></div>
+    <p class="muted">All candidate predictions can be visible before the labels arrive. In this study, incorrect candidate predictions deliberately receive their labels late. Accuracy over only the early joined subset is not the accuracy of the full expected cohort.</p>
+    <div class="scan-controls"><label class="filter">Receipt cutoff <select id="label-cutoff"><option value="63">63 · Early labels</option><option value="80">80 · First late labels</option><option value="85">85 · Half the late labels</option><option value="88">88 · Most labels arrived</option><option value="91">91 · All labels arrived</option></select></label><button id="label-local-load" type="button" class="secondary" hidden>Query local study</button><span id="label-origin" class="muted" role="status"></span></div>
+    <div class="scan-summary" id="label-summary" aria-live="polite"></div>
+    <p id="label-decision" class="muted" role="status"></p>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Comparison of expected label coverage and joined model quality"><table id="label-table"><thead><tr><th scope="col">Metric</th><th scope="col">Baseline</th><th scope="col">Candidate</th></tr></thead><tbody></tbody></table></div>
+    <div class="scan-controls"><label class="filter">Cohort <select id="label-cohort"><option value="candidate">Candidate</option><option value="baseline">Baseline</option><option value="all">Both</option></select></label><label class="filter">Join status <select id="label-filter"><option value="prediction_only">Awaiting label</option><option value="joined">Joined evidence</option><option value="label_only">Only label arrived</option><option value="neither">Neither arrived</option><option value="all">All expected observations</option></select></label><span id="label-visible" class="muted" aria-live="polite"></span></div>
+    <div class="table-wrap trace-table-wrap" tabindex="0" role="region" aria-label="As-of prediction and label evidence"><table id="label-entries"><thead><tr><th scope="col">Device / tick</th><th scope="col">Join status</th><th scope="col">Prediction</th><th scope="col">Prediction received</th><th scope="col">Truth</th><th scope="col">Label received</th><th scope="col">Confidence</th></tr></thead><tbody></tbody></table></div>
+    <p class="muted trace-note">Bounds allow every unmatched expected observation to be correct or incorrect; they are not statistical confidence intervals. Unknown values are null until independently received. Confidence is invented, not a calibrated probability. This gate is advisory only.</p>
+  </section>
+  <section id="transport-panel" tabindex="-1" class="panel scan-panel" aria-label="Synthetic transport reliability experiment" hidden>
+    <div class="panel-head"><div><p class="eyebrow">DELIVERY RELIABILITY / CLIENT + RECEIVER</p><h2>When a response disappears</h2><p class="muted">Separate four-device, 150-tick experiment using the real in-process API and SQLite receiver.</p></div><button type="button" id="transport-export" class="secondary">Export audit JSON ↓</button></div>
+    <p class="muted">A batch may commit even when its acknowledgement is lost. The journal records ambiguous attempts; stable sample identity makes the retry safe. Acknowledged inserts alone do not establish receiver state.</p>
+    <div class="presets transport-controls" role="group" aria-label="Transport experiment checkpoint"><button id="transport-interrupted" type="button" aria-pressed="true">1 · Interrupted after commit</button><button id="transport-resumed" type="button" aria-pressed="false">2 · Reopen and recover</button></div>
+    <div class="scan-summary" id="transport-summary" aria-live="polite"></div>
+    <p id="transport-result" class="muted" role="status"></p>
+    <div class="table-wrap scan-table-wrap" tabindex="0" role="region" aria-label="Client delivery attempt history"><table id="transport-table" aria-label="Client delivery attempt history"><thead><tr><th scope="col">Batch</th><th scope="col">Attempt</th><th scope="col">Client outcome</th><th scope="col">HTTP</th><th scope="col">Ack inserts</th><th scope="col">Ack duplicates</th></tr></thead><tbody></tbody></table></div>
+    <p class="muted trace-note">Precomputed audit from an actual local ASGI fault experiment, not live transport. The two SQLite files are separate. No claims of distributed exactly-once delivery or actual network recovery.</p>
+  </section>
+  <section id="operations-panel" class="panel scan-panel" hidden aria-label="Local service operational metrics">
+    <div class="panel-head"><div><p class="eyebrow">LIVE LOCAL RUNTIME / NOT SENSOR DATA</p><h2>Is the service keeping up?</h2><p class="muted">Process-local aggregate counters and admission limits. Resets on service restart.</p></div><button id="ops-refresh" class="secondary" type="button">Refresh runtime metrics</button></div>
+    <p class="muted">Excess work receives a bounded busy response rather than joining an unbounded queue. Status requests have reserved capacity. Busy rejections are separate from admitted request outcomes; no raw data, request URLs or identifiers are retained in these metrics.</p>
+    <div class="scan-summary" id="ops-groups" aria-live="polite"></div>
+    <p id="ops-message" class="muted" role="status"></p>
+    <div class="table-wrap ops-table" tabindex="0" role="region" aria-label="Local API request counts"><table id="ops-routes" aria-label="Local API request counts"><thead><tr><th scope="col">API operation</th><th scope="col">Admitted</th><th scope="col">In flight</th><th scope="col">2xx</th><th scope="col">3xx</th><th scope="col">4xx</th><th scope="col">5xx</th><th scope="col">Aborted</th><th scope="col">Busy rejected</th></tr></thead><tbody></tbody></table></div>
+    <label class="filter ops-filter">Duration histogram <select id="ops-route-select"></select></label>
+    <div class="table-wrap ops-table" tabindex="0" role="region" aria-label="Local request duration buckets"><table id="ops-histogram" aria-label="Local request duration buckets"><thead><tr><th scope="col">Local request duration (ms)</th><th scope="col">Finalized requests</th></tr></thead><tbody></tbody></table></div>
+    <p class="muted trace-note">Durations measure admitted ASGI request handling, including aborted work, not model inference latency. Buckets are noncumulative; there is no exact runtime percentile claim. Metrics are not a production security or capacity guarantee.</p>
+  </section>
+  <footer><div><strong>EdgeFleet Reliability Studio</strong><p>An assistant-authored, simulation-first engineering portfolio demo.</p><nav class="footer-links" aria-label="Engineering documentation"><a href="architecture.md">Architecture</a> <a href="interview-guide.md">Interview guide</a> <a href="runbook.md">Runbook</a></nav></div><div id="fixture-meta" class="muted"></div></footer>
+</main>
+<script src="app.js" type="module"></script>
+</body>
+</html>
