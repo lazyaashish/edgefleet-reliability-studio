@@ -9,7 +9,7 @@ import {runtimeSnapshot} from "./operations-fixture.mjs";
 
 let downloads=[];
 class FakeNode {
- constructor(tag){this.tag=tag;this.children=[];this.attrs={};this.style={};this.dataset={};this.listeners={};this.value="";this.textContent="";this.hidden=false;this.classList={add:()=>{}};}
+ constructor(tag){this.tag=tag;this.children=[];this.attrs={};this.style={};this.dataset={};this.listeners={};this.value="";this.textContent="";this.hidden=false;this.disabled=false;this.classList={add:()=>{}};}
  append(...kids){this.children.push(...kids);}
  replaceChildren(...kids){this.children=[...kids];}
  setAttribute(k,v){this.attrs[k]=v;}
@@ -117,6 +117,15 @@ test("dashboard initial preset, device filter, replay scrub and stale local requ
  assert.match(nodes["live-error"].textContent,/Unable to query local API/);
  assert.equal(nodes["decision"].dataset.state,"hold");
  assert.match(nodes["window"].textContent,/receipt tick 44/);
+ const edited=nodes["live-form"].listeners.submit(event);await wait();
+ assert.equal(nodes.download.disabled,true);
+ assert.match(nodes["report-request"].textContent,/in progress/);
+ const count=downloads.length;nodes.download.click();assert.equal(downloads.length,count);
+ nodes["live-form"].input();assert.match(nodes["report-request"].textContent,/Inputs changed/);
+ pending.shift()({ok:true,json:async()=>({schema:"edgefleet-investigation-v1",synthetic:true,...frame})});await edited;
+ assert.match(nodes["report-request"].textContent,/Inputs changed/);
+ assert.equal(nodes.download.disabled,false);
+ assert.equal((await readDownload("download","edgefleet-synthetic-evidence.json")).report.window.as_of,44);
 
  assert.equal(nodes["scan-summary"].children[0].dataset.state,"review");
  assert.equal(nodes["scan-summary"].children[1].dataset.state,"block");
@@ -149,6 +158,12 @@ test("dashboard initial preset, device filter, replay scrub and stale local requ
  pending.shift()({ok:true,json:async()=>otherScan});await wrongScan;
  assert.match(nodes["scan-error"].textContent,/Scan rejected or unavailable/);
  assert.match(nodes["scan-meta"].textContent,/cutoff 1030/);
+ const scanEdit=nodes["scan-form"].listeners.submit(scanEvent);await wait();
+ assert.equal(nodes["scan-download"].disabled,true);
+ nodes["scan-form"].input();assert.match(nodes["scan-request"].textContent,/Inputs changed/);
+ pending.shift()({ok:true,json:async()=>scan});await scanEdit;
+ assert.match(nodes["scan-request"].textContent,/Inputs changed/);
+ assert.equal(nodes["scan-download"].disabled,false);
 
  assert.equal(nodes["transport-table"].querySelector("tbody").children.length,5);
  assert.match(nodes["transport-result"].textContent,/Interrupted/);
@@ -179,6 +194,8 @@ test("dashboard initial preset, device filter, replay scrub and stale local requ
  assert.equal(nodes["label-entries"].querySelector("tbody").children.length,240);
  nodes["label-cutoff"].value="63";nodes["label-cutoff"].change();
  const labelOld=nodes["label-local-load"].click();await wait();
+ assert.equal(nodes["label-export"].disabled,true);
+ assert.match(nodes["label-origin"].textContent,/Precomputed.*63/);
  nodes["label-cutoff"].value="91";nodes["label-cutoff"].change();
  pending.shift()({ok:true,json:async()=>fixture.label_study.frames[0]});await labelOld;
  assert.match(nodes["label-origin"].textContent,/Precomputed.*91/);
@@ -188,7 +205,8 @@ test("dashboard initial preset, device filter, replay scrub and stale local requ
  assert.match(nodes["label-origin"].textContent,/Local persisted.*91/);
  const labelMismatch=nodes["label-local-load"].click();await wait();
  pending.shift()({ok:true,json:async()=>fixture.label_study.frames[0]});await labelMismatch;
- assert.match(nodes["label-origin"].textContent,/unavailable/);
+ assert.match(nodes["label-origin"].textContent,/Local persisted.*91/);
+ assert.match(nodes["label-request"].textContent,/unavailable/);
  assert.equal(nodes["label-summary"].children[2].dataset.state,"block");
  nodes["ops-route-select"].value="ingest";nodes["ops-route-select"].change();
  assert.equal(nodes["ops-histogram"].querySelector("tbody").children[0].children[1].textContent,"0");

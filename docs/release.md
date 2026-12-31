@@ -40,8 +40,21 @@ file inventory before testing, installs the Linux reference versions, and
 runs the same test entry point with read-only permissions and no deployment
 credentials. Its checkout, Python and Node setup actions are pinned to
 verified official release commits. It does not deploy or install optional
-services. Actual hosted CI and desktop/mobile browser checks must be verified
-separately; a passing DOM adapter is not a successful browser test.
+services. The separate native Chromium job installs pinned Playwright and exercises the
+actual static and local UI against a disposable loopback-only synthetic
+service. It checks keyboard navigation, four viewport widths, real download
+payloads, and delayed/failed API responses without contacting external data
+sources. It is not an accessibility certification or a mobile-device test.
+Run the same optional browser checks locally after installing Playwright:
+
+```sh
+python -m pip install playwright==1.62.0
+python -m playwright install chromium
+PYTHONDONTWRITEBYTECODE=1 python -m unittest scripts.browser_journeys -v
+```
+
+Hosted CI and public deployment must still be verified separately; a passing
+DOM adapter is not a successful browser test.
 
 ## Release checklist
 

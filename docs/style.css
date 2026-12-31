@@ -40,3 +40,14 @@
 #replay-control:focus-visible,#scan-panel:focus-visible,#label-panel:focus-visible,#transport-panel:focus-visible{outline:2px solid var(--mint);outline-offset:4px}
 @media(max-width:900px){.story-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:510px){.walkthrough{padding:15px}.story-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* Allow intrinsic-width content to wrap rather than expanding the document.
+   Evidence tables keep their separate named horizontal scroll regions. */
+.request-notice{border:1px solid var(--amber);border-radius:8px;padding:10px 12px;font-size:.85rem;color:var(--amber);background:#332a1c;overflow-wrap:anywhere}
+button:disabled{cursor:not-allowed;opacity:.65}
+.report-heading>*,.panel-head>*,.topbar>*,.scan-controls>*,.kpi,.trace-count,.scan-card,.reason-box,.decision-main{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.filter select{min-width:0;max-width:100%;white-space:normal}
+.legend{flex-wrap:wrap}
+.kpi-grid,.trace-counts{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:900px){.kpi-grid,.trace-counts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:510px){.trace-count{flex-wrap:wrap}.chip{white-space:normal}.brand .mark{flex-shrink:0}}
