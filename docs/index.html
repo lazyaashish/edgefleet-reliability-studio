@@ -47,6 +47,7 @@
   </section>
   <section id="report" aria-label="Analysis result" hidden>
     <div class="report-heading"><div><p class="eyebrow">CURRENT VIEW</p><h2 id="view-title"></h2><p id="window" class="muted"></p></div><button id="download" type="button" class="secondary">Export evidence JSON ↓</button></div>
+    <p id="report-request" class="request-notice" role="status" hidden></p>
     <section id="decision" class="decision" aria-live="polite">
       <div class="decision-main"><span class="eyebrow">SIMULATED RELEASE GATE</span><h3 id="decision-title"></h3><p id="decision-detail"></p></div>
       <div class="reason-box"><span class="eyebrow">DECISION EVIDENCE</span><ul id="decision-reasons"></ul></div>
@@ -73,6 +74,7 @@
   <section id="scan-panel" tabindex="-1" class="panel scan-panel" aria-label="Multiresolution regression investigation" hidden>
     <div class="panel-head"><div><p class="eyebrow">MULTIRESOLUTION INVESTIGATION</p><h2>What the average missed</h2><p class="muted" id="scan-meta"></p></div><button id="scan-download" class="secondary" type="button">Export scan JSON ↓</button></div>
     <p class="muted">Compare a whole-period review with fixed 30- and 60-tick overlapping windows at one receipt cutoff. Overlap is deliberate; window counts are not unique observations or independent experiments.</p>
+    <p id="scan-request" class="request-notice" role="status" hidden></p>
     <div class="scan-summary" id="scan-summary" aria-live="polite"></div>
     <p id="scan-spans" class="muted"></p>
     <div class="scan-controls">
@@ -88,6 +90,7 @@
     <div class="panel-head"><div><p class="eyebrow">MODEL QUALITY / LABEL ARRIVAL</p><h2>When 100% accuracy is misleading</h2><p class="muted">Independent four-device × 60-tick synthetic study. Predictions and truth labels are stored in separate streams.</p></div><button id="label-export" class="secondary" type="button">Export label evidence ↓</button></div>
     <p class="muted">All candidate predictions can be visible before the labels arrive. In this study, incorrect candidate predictions deliberately receive their labels late. Accuracy over only the early joined subset is not the accuracy of the full expected cohort.</p>
     <div class="scan-controls"><label class="filter">Receipt cutoff <select id="label-cutoff"><option value="63">63 · Early labels</option><option value="80">80 · First late labels</option><option value="85">85 · Half the late labels</option><option value="88">88 · Most labels arrived</option><option value="91">91 · All labels arrived</option></select></label><button id="label-local-load" type="button" class="secondary" hidden>Query local study</button><span id="label-origin" class="muted" role="status"></span></div>
+    <p id="label-request" class="request-notice" role="status" hidden></p>
     <div class="scan-summary" id="label-summary" aria-live="polite"></div>
     <p id="label-decision" class="muted" role="status"></p>
     <div class="table-wrap" tabindex="0" role="region" aria-label="Comparison of expected label coverage and joined model quality"><table id="label-table"><thead><tr><th scope="col">Metric</th><th scope="col">Baseline</th><th scope="col">Candidate</th></tr></thead><tbody></tbody></table></div>

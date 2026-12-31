@@ -141,6 +141,30 @@ function render(report,title,traces,preferred){
  renderDecision(report);renderKPIs(report);renderModels(report);renderIncidents(report);renderDevices(report);
  setTraces(traces,preferred);byId("report").hidden=false;
 }
+// The displayed result and the editable request are distinct. An input edit
+// invalidates even an in-flight response, without hiding inspected evidence.
+function reportRequest(message,pending=false){
+ byId("report-request").textContent=message;byId("report-request").hidden=!message;
+ byId("download").disabled=pending;
+}
+function scanRequest(message,pending=false){
+ byId("scan-request").textContent=message;byId("scan-request").hidden=!message;
+ byId("scan-download").disabled=pending;
+}
+function labelRequest(message,pending=false){
+ byId("label-request").textContent=message;byId("label-request").hidden=!message;
+ byId("label-export").disabled=pending;
+}
+function editReportRequest(){
+ requestSerial++;
+ const message="Inputs changed. The displayed evidence is the previous result; submit to investigate these inputs.";
+ byId("live-error").textContent=message;reportRequest(message);
+}
+function editScanRequest(){
+ scanSerial++;
+ const message="Inputs changed. The displayed scan is the previous result; submit to analyze these inputs.";
+ byId("scan-error").textContent=message;scanRequest(message);
+}
 function setReplay(active){
  byId("replay-slider-wrap").hidden=!active;
  byId("begin-replay").setAttribute("aria-pressed",String(active));
@@ -154,7 +178,7 @@ function showReplay(){
  for(const b of byId("presets").querySelectorAll("button"))b.setAttribute("aria-pressed","false");
  setReplay(true);
  render(frame.report,"Time-travel: delayed delivery",{"sensor-001":frame.trace},"sensor-001");
- byId("live-error").textContent="";
+ byId("live-error").textContent="";reportRequest("");
 }
 function select(id){
  requestSerial++; // discard a pending custom response if the reader switches preset
@@ -163,16 +187,17 @@ function select(id){
  for(const b of byId("presets").querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.view===id));
  setReplay(false);
  const preferred=id==="backlog"||id==="recovered"?"sensor-001":id==="dropout"?"sensor-000":null;
- render(selected.report,selected.title,selected.traces,preferred);byId("live-error").textContent="";
+ render(selected.report,selected.title,selected.traces,preferred);byId("live-error").textContent="";reportRequest("");
 }
 function exportReport(){
- if(!activeReport)return;
+ if(!activeReport||byId("download").disabled)return;
  const blob=new Blob([JSON.stringify(evidencePayload(activeTitle,activeReport,activeTrace),null,2)+"\n"],{type:"application/json"});
  const url=URL.createObjectURL(blob),a=element("a");a.href=url;a.download="edgefleet-synthetic-evidence.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 async function liveSubmit(event){
  event.preventDefault();const serial=++requestSerial,form=new FormData(event.currentTarget),query=new URLSearchParams({start:form.get("start"),end:form.get("end"),as_of:form.get("asof"),device:form.get("device")});
  byId("live-error").textContent="Querying local simulation…";
+ reportRequest("Query in progress. The previous evidence remains visible; export is paused until the request resolves.",true);
  try{
   const response=await fetch("/api/investigate?"+query);
   if(!response.ok)throw Error("Window rejected by API");
@@ -182,8 +207,8 @@ async function liveSubmit(event){
   if(serial!==requestSerial)return;
   if(!matchesRequestedWindow(report.window,query)||trace.device!==query.get("device"))throw Error("Mismatched local response");
   for(const b of byId("presets").querySelectorAll("button"))b.setAttribute("aria-pressed","false");
-  setReplay(false);render(report,"Custom local window",{[trace.device]:trace},trace.device);byId("live-error").textContent="Local synthetic report loaded.";refreshLocalStatus();refreshOperations();
- }catch(err){if(serial===requestSerial)byId("live-error").textContent="Unable to query local API. Check the window and server; the existing result is unchanged.";}
+  setReplay(false);render(report,"Custom local window",{[trace.device]:trace},trace.device);byId("live-error").textContent="Local synthetic report loaded.";reportRequest("");refreshLocalStatus();refreshOperations();
+ }catch(err){if(serial===requestSerial){byId("live-error").textContent="Unable to query local API. Check the window and server; the existing result is unchanged.";reportRequest("Query failed. The displayed and exportable evidence is the previous successful result.");}}
 }
 const windowLabel=w=>"["+w.start+", "+w.end_exclusive+")";
 const gateLabel={block:"Block",hold:"Hold",review:"Review"};
@@ -240,26 +265,26 @@ function renderScan(scan,label){
  byId("scan-filter").value=selected.decision.state;renderScanDetail(selected);renderScanRows();byId("scan-panel").hidden=false;
 }
 function exportScan(){
- if(!activeScan)return;
+ if(!activeScan||byId("scan-download").disabled)return;
  const blob=new Blob([JSON.stringify(activeScan,null,2)+"\n"],{type:"application/json"}),url=URL.createObjectURL(blob),a=element("a");
  a.href=url;a.download="edgefleet-synthetic-scan.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 async function queryScan(event){
  event.preventDefault();const serial=++scanSerial,form=new FormData(event.currentTarget);
  const query=new URLSearchParams({start:form.get("start"),end:form.get("end"),as_of:form.get("asof")});
- byId("scan-error").textContent="Scanning local snapshot…";
+ byId("scan-error").textContent="Scanning local snapshot…";scanRequest("Scan in progress. Previous evidence remains visible; export is paused until the request resolves.",true);
  try{
   const response=await fetch("/api/scan?"+query);
   if(!response.ok)throw Error("Scan rejected");
   const result=checkedScan(await response.json());if(serial!==scanSerial)return;
   if(!matchesRequestedWindow(result.window,query))throw Error("Mismatched scan response");
-  renderScan(result,"Custom local scan");byId("scan-error").textContent="Local scan loaded.";refreshLocalStatus();refreshOperations();
- }catch(err){if(serial===scanSerial)byId("scan-error").textContent="Scan rejected or unavailable. Check bounds and receipt cutoff; narrow the range if the work budget was exceeded. Existing result unchanged.";}
+  renderScan(result,"Custom local scan");byId("scan-error").textContent="Local scan loaded.";scanRequest("");refreshLocalStatus();refreshOperations();
+ }catch(err){if(serial===scanSerial){byId("scan-error").textContent="Scan rejected or unavailable. Check bounds and receipt cutoff; narrow the range if the work budget was exceeded. Existing result unchanged.";scanRequest("Scan failed. The displayed and exportable evidence is the previous successful scan.");}}
 }
 function resetScan(){
  scanSerial++;const st=demo.stress_scan;
  renderScan(st.result,st.scenario.devices+" virtual devices × "+st.scenario.ticks+" ticks · separate synthetic stress scenario");
- byId("scan-error").textContent="";
+ byId("scan-error").textContent="";scanRequest("");
 }
 let localStatusSerial=0;
 async function refreshLocalStatus(){
@@ -344,25 +369,25 @@ function showLabelFrame(){
  labelSerial++;
  const cutoff=Number(byId("label-cutoff").value||63);
  const frame=demo.label_study.frames.find(f=>f.study.as_of===cutoff);
- if(frame)renderLabelStudy(frame,"Precomputed synthetic replay");
+ if(frame){renderLabelStudy(frame,"Precomputed synthetic replay");labelRequest("");}
 }
 async function queryLabelStudy(){
  const serial=++labelSerial,asof=Number(byId("label-cutoff").value||63);
- byId("label-origin").textContent="Checking local persisted study…";
+ labelRequest("Query in progress. Previous evidence remains visible; export is paused until the request resolves.",true);
  try{
   const response=await fetch("/api/label-study?as_of="+encodeURIComponent(asof));
   if(!response.ok)throw Error("Local study unavailable");
   const report=checkedLabelStudy(await response.json());
   if(serial!==labelSerial)return;
   if(report.study.as_of!==asof)throw Error("Mismatched cutoff");
-  renderLabelStudy(report,"Local persisted synthetic study");
+  renderLabelStudy(report,"Local persisted synthetic study");labelRequest("");
   refreshOperations();
  }catch(err){
-  if(serial===labelSerial)byId("label-origin").textContent="Local study unavailable; displayed evidence is from the previous successful view.";
+  if(serial===labelSerial)labelRequest("Local study unavailable. The displayed and exportable evidence is the previous successful view.");
  }
 }
 function exportLabelStudy(){
- if(!activeLabelStudy)return;
+ if(!activeLabelStudy||byId("label-export").disabled)return;
  const blob=new Blob([JSON.stringify(activeLabelStudy,null,2)+"\n"],{type:"application/json"});
  const url=URL.createObjectURL(blob),a=element("a");a.href=url;a.download="edgefleet-synthetic-label-study.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
@@ -437,7 +462,7 @@ async function start(){
   byId("begin-replay").addEventListener("click",()=>{byId("replay-slider").value="44";showReplay();});
   byId("replay-slider").addEventListener("input",showReplay);
   byId("walkthrough").hidden=false;
-  if(localMode){byId("mode-label").textContent="Local simulation + static replay";byId("live-form").hidden=false;byId("live-form").addEventListener("submit",liveSubmit);byId("scan-form").hidden=false;byId("scan-form").addEventListener("submit",queryScan);byId("scan-reset").addEventListener("click",resetScan);byId("operations-panel").hidden=false;byId("ops-refresh").addEventListener("click",refreshOperations);byId("ops-route-select").addEventListener("change",renderOpsHistogram);refreshLocalStatus();refreshOperations();}
+  if(localMode){byId("mode-label").textContent="Local simulation + static replay";byId("live-form").hidden=false;byId("live-form").addEventListener("submit",liveSubmit);byId("live-form").addEventListener("input",editReportRequest);byId("scan-form").hidden=false;byId("scan-form").addEventListener("submit",queryScan);byId("scan-form").addEventListener("input",editScanRequest);byId("scan-reset").addEventListener("click",resetScan);byId("operations-panel").hidden=false;byId("ops-refresh").addEventListener("click",refreshOperations);byId("ops-route-select").addEventListener("change",renderOpsHistogram);refreshLocalStatus();refreshOperations();}
  }catch(err){byId("load-error").hidden=false;}
 }
 start();
