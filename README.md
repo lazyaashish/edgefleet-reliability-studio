@@ -262,7 +262,14 @@ verifies five static assets byte-for-byte, two receipt cuts, five label
 cuts, a scan, duplicate ingestion, bad-query rejection and exact receiver
 state after closing and reopening the server process. It uses no external
 network. The DOM adapter and CLI smoke are not a real browser rendering
-or accessibility audit.
+or accessibility audit. The separate native Chromium suite checks the four
+investigation stories, keyboard navigation, 320–1280 CSS-pixel layout,
+actual JSON downloads and delayed or failed local requests. Editable local
+query parameters are distinct from the displayed snapshot: editing them
+invalidates any in-flight response, and the old evidence is explicitly marked.
+Exports pause while a request is pending; on failure, the previous result
+and its actual provenance remain intact. A native Chromium run must complete
+before claiming its results; see the [release guide](docs/release.md).
 
 The [reference version snapshot](requirements-linux-py312.txt) pins 16 direct
 and transitive packages on Linux/Python 3.12. It is not a hash-verified

@@ -35,6 +35,7 @@ edgefleet/wire.py
 release-files.txt
 requirements-linux-py312.txt
 requirements.txt
+scripts/browser_journeys.py
 scripts/check.py
 scripts/loopback_smoke.py
 scripts/release.py
