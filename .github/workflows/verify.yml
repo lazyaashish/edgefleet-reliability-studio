@@ -1,7 +1,7 @@
 name: Verify synthetic EdgeFleet
 on:
   push:
-    branches: [main]
+    branches: [main, browser-verification-20261231]
   pull_request:
   workflow_dispatch:
 permissions:
@@ -31,3 +31,19 @@ jobs:
           python -m pip check
       - name: Verify backend, frontend and deterministic demo
         run: python scripts/check.py
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c # v6.0.0
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-linux-py312.txt playwright==1.62.0
+      - run: python -m playwright install --with-deps chromium
+      - name: Native Chromium synthetic journeys
+        run: python -m unittest scripts.browser_journeys -v
