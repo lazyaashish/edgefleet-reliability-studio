@@ -269,3 +269,18 @@ Design inspiration: [AWS ground truth/prediction association](https://docs.aws.a
 and [Google Cloud predictive ML quality guidance](https://docs.cloud.google.com/architecture/guidelines-for-developing-high-quality-ml-solutions).
 Both describe comparing prediction and label records; the exact bounds,
 schema and fault simulation here are original and local only.
+
+
+### Local origin boundary
+
+The CLI binds Uvicorn only on numeric loopback and passes its explicit port
+to the application. The outer HTTP guard compares the single Host header
+against that configured authority; duplicate Host/Origin fields, foreign
+Origin, and cross-site or other-port Fetch Metadata are rejected before
+admission. No authority is derived from caller-controlled forwarding
+headers. Requests without an Origin remain valid for local programmatic
+clients, which are trusted by the demo's threat model. This is not a
+security sandbox, credential system, protection from malicious local
+software, or a production-deployment recommendation. The static Pages
+demonstration is unchanged. Verification includes real ASGI and actual
+loopback requests with exact expected 403s and no admitted foreign writes.
