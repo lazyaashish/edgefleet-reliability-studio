@@ -14,9 +14,10 @@ from .scenario import Scenario, initialize, seed
 from .store import Store, Conflict
 from .wire import decode, BadWire, TooLarge, MAX_BYTES
 from .operations import Operations, Limits, AdmissionMiddleware
+from .local_origin import LocalOriginMiddleware
 from .labels import LabelStore,seed_study,report as label_report
 
-def create_app(store:Store,scenario:Scenario,load_fixture=False,limits=Limits()):
+def create_app(store:Store,scenario:Scenario,load_fixture=False,limits=Limits(),local_port=8765):
     initialize(store,scenario)
     label_store=LabelStore(store.path)
     if load_fixture:
@@ -27,6 +28,8 @@ def create_app(store:Store,scenario:Scenario,load_fixture=False,limits=Limits())
                 description="Local simulation of civilian environmental sensors; no live devices.")
     operations=Operations(limits)
     app.add_middleware(AdmissionMiddleware,operations=operations)
+    # Outermost user middleware: reject foreign browser origins before admission.
+    app.add_middleware(LocalOriginMiddleware,port=local_port)
     @app.get("/api/operations")
     async def get_operations():
         return operations.snapshot()

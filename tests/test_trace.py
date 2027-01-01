@@ -65,7 +65,7 @@ class TraceTests(unittest.TestCase):
         self.assertIsNone(r["entries"][0]["sample"])
     def test_api_matches_every_replay_frame(self):
         demo=build_demo()
-        with TemporaryDirectory() as tmp,TestClient(create_app(Store(Path(tmp)/"x.sqlite"),Scenario(),True)) as c:
+        with TemporaryDirectory() as tmp,TestClient(create_app(Store(Path(tmp)/"x.sqlite"),Scenario(),True),base_url="http://127.0.0.1:8765") as c:
             for frame in demo["replay_frames"]:
                 w=frame["report"]["window"]
                 result=c.get("/api/investigate",params={"device":"sensor-001","start":w["start"],"end":w["end_exclusive"],"as_of":w["as_of"]})

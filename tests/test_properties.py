@@ -148,7 +148,7 @@ class IndependentProperties(unittest.TestCase):
                 rng.shuffle(rows)
                 first={}
                 for s,r in rows:first.setdefault(s.key,(s,r))
-                with TestClient(create_app(store,scenario)) as client:
+                with TestClient(create_app(store,scenario),base_url="http://127.0.0.1:8765") as client:
                     for i in range(0,len(rows),117):
                         resp=client.post("/api/ingest",content=encode(rows[i:i+117]),headers={"content-type":"application/json"})
                         self.assertEqual(resp.status_code,200,resp.text)
@@ -258,7 +258,7 @@ process.stdout.write(data.reports.length+':'+data.scans.length);
             scenario=Scenario(devices=4,ticks=12,faults=False)
             original=make_sample(0,0,"normal","normal",20)
             fresh=make_sample(2,1,"warm","warm",22)
-            with TestClient(create_app(store,scenario)) as client:
+            with TestClient(create_app(store,scenario),base_url="http://127.0.0.1:8765") as client:
                 headers={"content-type":"application/json"}
                 self.assertEqual(client.post("/api/ingest",content=encode([(original,0)]),headers=headers).status_code,200)
                 baseline=store.snapshot()

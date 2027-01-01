@@ -16,7 +16,7 @@ class APITests(unittest.TestCase):
         self.path=Path(self.temp.name)/"fleet.db"
         self.store=Store(self.path)
         self.scenario=Scenario(devices=4,ticks=150)
-        self.client=TestClient(create_app(self.store,self.scenario))
+        self.client=TestClient(create_app(self.store,self.scenario),base_url="http://127.0.0.1:8765")
         self.rows=[(x.sample,x.received_tick) for x in generate(devices=4,ticks=150)]
     def tearDown(self):
         self.client.close()
@@ -28,7 +28,7 @@ class APITests(unittest.TestCase):
         self.assertEqual(result.status_code,200,result.text)
         self.assertEqual(result.json()["inserted"],590)
         self.assertEqual(result.json()["duplicates"],8)
-        with TestClient(create_app(Store(self.path),self.scenario)) as restarted:
+        with TestClient(create_app(Store(self.path),self.scenario),base_url="http://127.0.0.1:8765") as restarted:
             result=restarted.post("/api/ingest",content=encode(reversed(self.rows)),headers={"Content-Type":"application/json"})
             self.assertEqual((result.json()["inserted"],result.json()["duplicates"]),(0,598))
             window=restarted.get("/api/window?start=100&end=135&as_of=145")

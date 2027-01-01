@@ -16,7 +16,7 @@ class DemoTests(unittest.TestCase):
         self.assertEqual(len(demo["timeline"]),24)
         self.assertEqual(sum(x["cohorts"]["baseline"]["missing"] for x in demo["timeline"]),10)
         self.assertEqual(sum(x["cohorts"]["candidate"]["delayed"] for x in demo["timeline"]),15)
-        with TemporaryDirectory() as temp,TestClient(create_app(Store(Path(temp)/"live.sqlite"),Scenario(),True)) as client:
+        with TemporaryDirectory() as temp,TestClient(create_app(Store(Path(temp)/"live.sqlite"),Scenario(),True),base_url="http://127.0.0.1:8765") as client:
             for path,mime in [("/","text/html"),("/style.css","text/css"),("/app.js","javascript"),("/data/fixture.json","application/json")]:
                 asset=client.get(path)
                 self.assertEqual(asset.status_code,200,path)

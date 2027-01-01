@@ -70,7 +70,7 @@ class TransportTests(unittest.TestCase):
     def test_retryable_response_then_actual_api(self):
         j=Journal(self.journal,self.batches)
         store=Store(self.receiver)
-        with TestClient(create_app(store,self.scenario)) as client:
+        with TestClient(create_app(store,self.scenario),base_url="http://127.0.0.1:8765") as client:
             def send(batch,n):
                 if batch.index==0 and n==1: return Reply(503)
                 return client.post("/api/ingest",content=batch.payload,
@@ -85,7 +85,7 @@ class TransportTests(unittest.TestCase):
         original=self.rows[0]
         store.ingest([(replace(original[0],confidence=.1),original[1])])
         j=Journal(self.journal,self.batches)
-        with TestClient(create_app(store,self.scenario)) as client:
+        with TestClient(create_app(store,self.scenario),base_url="http://127.0.0.1:8765") as client:
             def send(batch,n):
                 return client.post("/api/ingest",content=batch.payload,
                                    headers={"Content-Type":"application/json"})
