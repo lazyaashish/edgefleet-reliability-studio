@@ -300,6 +300,15 @@ independent experiments; the union of blocking windows is an investigation
 region, not proof of a failure at every tick. Fixed thresholds are illustrative
 and not calibrated to a real population.
 
+The local API checks the exact configured numeric loopback Host and, when
+present, the matching HTTP Origin and browser Fetch Metadata. Open the
+printed `http://127.0.0.1:<port>` URL, not another hostname or a reverse proxy.
+Foreign/ambiguous request headers receive HTTP 403 before API admission;
+same-origin browser requests and ordinary local programmatic clients remain
+supported. This is defensive browser-request hardening, not authentication
+or a general security boundary: another locally running process can still
+call the service. Do not put real data in this demo or expose it publicly.
+
 SQLite is local and file-backed. A successful replay does not establish
 distributed exactly-once delivery, power-loss durability or authentication
 security. No physical sensor, ML model, device actuator or cloud service

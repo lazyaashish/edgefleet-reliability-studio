@@ -22,6 +22,7 @@ edgefleet/api.py
 edgefleet/benchmark.py
 edgefleet/demo.py
 edgefleet/labels.py
+edgefleet/local_origin.py
 edgefleet/model.py
 edgefleet/operations.py
 edgefleet/operations_demo.py
@@ -48,6 +49,7 @@ tests/test_benchmark.py
 tests/test_core.py
 tests/test_demo.py
 tests/test_labels.py
+tests/test_local_origin.py
 tests/test_operations.py
 tests/test_properties.py
 tests/test_release.py
