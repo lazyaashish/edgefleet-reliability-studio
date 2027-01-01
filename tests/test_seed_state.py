@@ -1,4 +1,5 @@
 import unittest
+import sqlite3
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from dataclasses import replace
@@ -102,6 +103,36 @@ class SeedStateTests(unittest.TestCase):
         self.assertEqual(self.store.fixture_status()["state"],"verified_with_differences")
         self.assertEqual(seed(self.store,self.scenario)["inserted"],2869)
         self.assertEqual(self.store.fixture_status()["state"],"verified_exact")
+
+    def test_exact_verification_rejects_indexed_observation_drift(self):
+        seed(self.store,self.scenario)
+        d=self.deliveries[0]
+        sample=d.sample
+        before=self.store.window_snapshot(sample.observed_tick,sample.observed_tick+1,1000)
+        self.assertIn((sample,d.received_tick),before)
+        # Simulate a faulty external data migration on this disposable
+        # database. Only the duplicated SQL index field changes.
+        with sqlite3.connect(self.path) as conn:
+            conn.execute("UPDATE samples SET observed_tick=? WHERE device=? AND session=? AND sequence=?",
+                         (sample.observed_tick+1,*sample.key))
+        reopened=Store(self.path)
+        self.assertNotIn((sample,d.received_tick),
+                         reopened.window_snapshot(sample.observed_tick,sample.observed_tick+1,1000))
+        verification=reopened.verify_fixture()
+        self.assertEqual(verification["expected_rows"],2870)
+        self.assertEqual(verification["exact_rows"],2869)
+        self.assertEqual(verification["payload_mismatches"],1)
+        for field in ("missing_rows","extra_rows","receipt_mismatches"):
+            self.assertEqual(verification[field],0)
+        self.assertEqual(reopened.fixture_status()["state"],"verified_with_differences")
+        with TestClient(create_app(reopened,self.scenario),base_url="http://127.0.0.1:8765") as client:
+            self.assertEqual(client.get("/api/fixture-status").json()["verification"],verification)
+        # A repeated deterministic import cannot falsely re-certify or silently fix the bad field.
+        self.assertEqual(seed(reopened,self.scenario)["inserted"],0)
+        self.assertEqual(reopened.fixture_status()["verification"],verification)
+        with sqlite3.connect(self.path) as conn:
+            self.assertEqual(conn.execute("SELECT observed_tick FROM samples WHERE device=? AND session=? AND sequence=?",
+                                          sample.key).fetchone()[0],sample.observed_tick+1)
 
     def test_duplicates_do_not_invalidate_exact_marker(self):
         seed(self.store,self.scenario)

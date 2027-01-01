@@ -1,4 +1,5 @@
 import unittest
+import sqlite3
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from dataclasses import replace
@@ -57,6 +58,22 @@ class TransportTests(unittest.TestCase):
         self.assertEqual(actual,expected)
         third=local_experiment(Store(self.receiver),self.scenario,self.journal,100)
         self.assertEqual(third,second)  # no additional attempts or effects
+
+    def test_acknowledged_journal_does_not_certify_corrupt_receiver_index(self):
+        store=Store(self.receiver)
+        original=local_experiment(store,self.scenario,self.journal,100)
+        self.assertTrue(original["receiver_exact"])
+        sample,_=self.rows[0]
+        with sqlite3.connect(self.receiver) as conn:
+            conn.execute("UPDATE samples SET observed_tick=? WHERE device=? AND session=? AND sequence=?",
+                         (sample.observed_tick+1,*sample.key))
+        second=local_experiment(Store(self.receiver),self.scenario,self.journal,100)
+        self.assertEqual(second["result"],"all_acknowledged")
+        self.assertEqual(second["attempt_count"],original["attempt_count"])
+        self.assertEqual(second["receiver_committed_rows"],590)
+        self.assertFalse(second["receiver_exact"])
+        self.assertEqual(second["receiver_verification"]["exact_rows"],589)
+        self.assertEqual(second["receiver_verification"]["payload_mismatches"],1)
 
     def test_retry_budget_survives_restarts(self):
         j=Journal(self.journal,self.batches)

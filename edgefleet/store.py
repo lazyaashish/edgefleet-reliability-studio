@@ -115,7 +115,7 @@ class Store:
             conn.execute("UPDATE fixture_state SET state='incomplete',verification=NULL WHERE singleton=1 AND state='seeding'")
 
     def verify_fixture(self):
-        """Compare actual stored identities, bodies and first receipt times.
+        """Compare actual identities, bodies, indexed ticks and first receipts.
 
         This is an exact check against the deterministic current fixture, not
         a claim that the underlying database has never been edited externally.
@@ -142,14 +142,17 @@ class Store:
             conn.execute("BEGIN IMMEDIATE")
             if conn.execute("SELECT config FROM experiment WHERE singleton=1").fetchone()!=binding:
                 raise Conflict("experiment changed during fixture verification")
-            for device,session,sequence,receipt,payload in conn.execute(
-                    "SELECT device,session,sequence,received_tick,payload FROM samples"):
+            for device,session,sequence,observed,receipt,payload in conn.execute(
+                    "SELECT device,session,sequence,observed_tick,received_tick,payload FROM samples"):
                 entry=expected.pop((device,session,sequence),None)
                 if entry is None:
                     extra+=1
                     continue
                 sample,first=entry
-                body_ok=payload==canonical(sample)
+                # The denormalized observation tick drives window_snapshot's
+                # SQL filter. Matching the JSON alone would falsely certify
+                # a row moved out of its true observation window.
+                body_ok=payload==canonical(sample) and observed==sample.observed_tick
                 receipt_ok=receipt==first
                 payload_diff+=not body_ok
                 receipt_diff+=not receipt_ok
