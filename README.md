@@ -138,8 +138,12 @@ Observed result from fresh files:
 
 The final 598 acknowledged deliveries include duplicates from retries.
 The receiver regenerates the expected fixture from the persisted scenario
-and checks identities, bodies and first accepted receipts, plus missing and
-extra records. A caller cannot certify an incomplete store by passing its
+and checks identities, bodies, indexed observation ticks and first accepted
+receipts, plus missing and extra records. A row with a matching JSON body but
+a different stored observation tick counts as a payload mismatch: the tick
+is used to select time windows. Verification records differences without
+repairing the data; the marker describes the last explicit check, not ongoing
+monitoring of outside database changes. A caller cannot certify an incomplete store by passing its
 partial records as the expected fixture. A third invocation returns the same
 audit and commits no extra effects. A permanent 409 or malformed success
 response stops rather than retrying; a retryable error never proves that no
