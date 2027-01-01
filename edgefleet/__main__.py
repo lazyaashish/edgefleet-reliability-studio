@@ -62,5 +62,5 @@ def main():
     else:
         from .api import create_app
         import uvicorn
-        uvicorn.run(create_app(store,scenario,load_fixture=True),host="127.0.0.1",port=args.port)
+        uvicorn.run(create_app(store,scenario,load_fixture=True,local_port=args.port),host="127.0.0.1",port=args.port)
 if __name__=="__main__": main()

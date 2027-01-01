@@ -37,7 +37,7 @@ def run():
         store=PausableStore(Path(tmp)/"fleet.sqlite")
         seed(store,scenario)
         first=generate(devices=4,ticks=150)[0]
-        with TestClient(create_app(store,scenario)) as c,ThreadPoolExecutor(max_workers=2) as pool:
+        with TestClient(create_app(store,scenario),base_url="http://127.0.0.1:8765") as c,ThreadPoolExecutor(max_workers=2) as pool:
             a=pool.submit(c.get,"/api/scan")
             b=pool.submit(c.get,"/api/investigate?device=sensor-001&start=30&end=45&as_of=44")
             try:

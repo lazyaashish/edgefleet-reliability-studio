@@ -218,7 +218,7 @@ def local_experiment(store,scenario,journal_path,batch_size=128,interrupt=False)
     if len(batches)<3:
         raise ValueError("fault demonstration requires at least three batches")
     journal=Journal(journal_path,batches)
-    with TestClient(create_app(store,scenario)) as client:
+    with TestClient(create_app(store,scenario),base_url="http://127.0.0.1:8765") as client:
         def send(batch,n):
             if batch.index==0 and n==1:
                 raise RetryableLoss("simulated drop before send")
