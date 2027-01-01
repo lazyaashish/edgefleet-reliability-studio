@@ -89,7 +89,7 @@ class ScanTests(unittest.TestCase):
     def test_real_api_matches_stress_scan(self):
         from edgefleet.demo import build_demo
         stress=build_demo()["stress_scan"]
-        with TemporaryDirectory() as tmp,TestClient(create_app(Store(Path(tmp)/"scan.sqlite"),Scenario(devices=12,ticks=1000),True)) as client:
+        with TemporaryDirectory() as tmp,TestClient(create_app(Store(Path(tmp)/"scan.sqlite"),Scenario(devices=12,ticks=1000),True),base_url="http://127.0.0.1:8765") as client:
             r=client.get("/api/scan")
             self.assertEqual(r.status_code,200)
             self.assertEqual(r.json(),stress["result"])

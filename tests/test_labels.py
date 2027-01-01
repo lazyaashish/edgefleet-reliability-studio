@@ -154,7 +154,7 @@ class LabelStudyTests(unittest.TestCase):
         telemetry=Store(self.path);scenario=Scenario(devices=4,ticks=150)
         seed(telemetry,scenario)
         old=telemetry.snapshot()
-        with TestClient(create_app(telemetry,scenario,load_fixture=True)) as c:
+        with TestClient(create_app(telemetry,scenario,load_fixture=True),base_url="http://127.0.0.1:8765") as c:
             for asof in (63,80,85,88,91):
                 response=c.get("/api/label-study",params={"as_of":asof})
                 self.assertEqual(response.status_code,200,response.text)

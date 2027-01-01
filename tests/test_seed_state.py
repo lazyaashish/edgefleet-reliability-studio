@@ -30,7 +30,7 @@ class SeedStateTests(unittest.TestCase):
         self.assertEqual(status["committed_rows"],2870)
         self.assertEqual(seed(Store(self.path),self.scenario)["inserted"],0)
         self.assertEqual(self.store.fixture_status(),status)
-        with TestClient(create_app(self.store,self.scenario)) as client:
+        with TestClient(create_app(self.store,self.scenario),base_url="http://127.0.0.1:8765") as client:
             self.assertEqual(client.get("/api/fixture-status").json(),status)
     def test_incomplete_seed_resume(self):
         original=self.store.ingest

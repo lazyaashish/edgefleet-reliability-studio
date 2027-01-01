@@ -45,7 +45,7 @@ class OperationsTests(unittest.TestCase):
             entered.set()
             if not release.wait(5): raise RuntimeError("test barrier expired")
             return original(*args)
-        with patch.object(self.store,"window_snapshot",side_effect=delayed),TestClient(self.app) as client,ThreadPoolExecutor(max_workers=1) as pool:
+        with patch.object(self.store,"window_snapshot",side_effect=delayed),TestClient(self.app,base_url="http://127.0.0.1:8765") as client,ThreadPoolExecutor(max_workers=1) as pool:
             first=pool.submit(client.get,"/api/scan")
             try:
                 self.assertTrue(entered.wait(3))
@@ -80,7 +80,7 @@ class OperationsTests(unittest.TestCase):
             entered.set()
             if not release.wait(5): raise RuntimeError("test barrier expired")
             return original(rows)
-        with patch.object(self.store,"ingest",side_effect=delayed),TestClient(self.app) as client,ThreadPoolExecutor(max_workers=1) as pool:
+        with patch.object(self.store,"ingest",side_effect=delayed),TestClient(self.app,base_url="http://127.0.0.1:8765") as client,ThreadPoolExecutor(max_workers=1) as pool:
             headers={"Content-Type":"application/json"}
             first=pool.submit(client.post,"/api/ingest",content=encode(self.rows[:20]),headers=headers)
             try:
@@ -98,7 +98,7 @@ class OperationsTests(unittest.TestCase):
             self.reconcile(self.snapshot(client))
 
     def test_aborted_and_validation_requests_release_capacity(self):
-        with TestClient(self.app,raise_server_exceptions=False) as c:
+        with TestClient(self.app,raise_server_exceptions=False,base_url="http://127.0.0.1:8765") as c:
             with patch.object(self.store,"window_snapshot",side_effect=RuntimeError("private synthetic diagnostic")):
                 response=c.get("/api/window")
                 self.assertEqual(response.status_code,500)
@@ -116,11 +116,11 @@ class OperationsTests(unittest.TestCase):
             self.assertNotIn("not-a-route",json.dumps(s))
             self.assertEqual(s,self.snapshot(c)) # observer endpoint exempt
             self.reconcile(s)
-        with TestClient(create_app(self.store,self.scenario)) as c:
+        with TestClient(create_app(self.store,self.scenario),base_url="http://127.0.0.1:8765") as c:
             self.assertEqual(sum(x["started"] for x in self.snapshot(c)["routes"].values()),0)
 
     def test_conflict_and_retry_response_outcomes(self):
-        with TestClient(self.app) as c:
+        with TestClient(self.app,base_url="http://127.0.0.1:8765") as c:
             headers={"Content-Type":"application/json"}
             row=self.rows[0]
             self.assertEqual(c.post("/api/ingest",content=encode([row]),headers=headers).status_code,200)
@@ -157,7 +157,7 @@ class OperationsTests(unittest.TestCase):
         self.reconcile(s)
 
     def test_query_ambiguity_rejected_before_database_read(self):
-        with TestClient(self.app) as c,patch.object(self.store,"window_snapshot") as read:
+        with TestClient(self.app,base_url="http://127.0.0.1:8765") as c,patch.object(self.store,"window_snapshot") as read:
             for query in ("start=0&start=1","start=0&%73tart=1","start=0&typo=1","start=%FF",
                           "start=%GG","start","start=0&end=1&as_of=1&extra=2","start="+"1"*1024):
                 r=c.get("/api/window?"+query)
