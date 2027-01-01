@@ -75,12 +75,25 @@ def main():
             scan=get_json(port,"/api/scan?start=0&end=240&as_of=270")
             assert scan["decision"]["state"]=="block"
             item=generate()[0]
-            ack=get_json(port,"/api/ingest",method="POST",body=encode([(item.sample,item.received_tick)]),headers={"Content-Type":"application/json"})
+            # A foreign hostname, Origin or fetch context must never reach the
+            # application handler, even if a caller can reach this loopback port.
+            payload=encode([(item.sample,item.received_tick)])
+            for path,method,headers in (
+                ("/api/scenario","GET",{"Host":f"unrelated.invalid:{port}"}),
+                ("/","GET",{"Host":f"unrelated.invalid:{port}"}),
+                ("/api/ingest","POST",{"Content-Type":"application/json","Origin":"http://unrelated.invalid"}),
+                ("/api/scenario","GET",{"Sec-Fetch-Site":"cross-site"}),
+            ):
+                blocked=get_json(port,path,status=403,method=method,
+                     body=payload if method=="POST" else None,headers=headers)
+                assert blocked=={"error":"local_origin_required","synthetic":True}
+            ack=get_json(port,"/api/ingest",method="POST",body=payload,headers={"Content-Type":"application/json","Origin":f"http://127.0.0.1:{port}","Sec-Fetch-Site":"same-origin"})
             assert ack["inserted"]==0 and ack["duplicates"]==1
             get_json(port,"/api/window?start=0&start=1",status=422)
             before=get_json(port,"/api/fixture-status")
             assert before["state"]=="verified_exact" and before["committed_rows"]==2870
             ops=get_json(port,"/api/operations")
+            assert ops["routes"]["ingest"]["started"]==1
             assert ops["routes"]["investigate"]["outcomes"]["2xx"]==2
             assert ops["routes"]["label_study"]["outcomes"]["2xx"]==5
             assert all(g["active"]==0 for g in ops["groups"].values())
@@ -92,7 +105,7 @@ def main():
             restarted=get_json(port,"/api/operations")
             assert restarted["routes"]["investigate"]["started"]==0
             assert all(g["active"]==0 for g in restarted["groups"].values())
-    print("Loopback smoke passed: 5 assets, 2 traces, 5 label frames, scan, duplicate POST, strict query, and exact receiver after process restart.")
+    print("Loopback smoke passed: 5 assets, 2 traces, 5 label frames, scan, duplicate POST, strict query, 4 rejected foreign-origin requests, and exact receiver after process restart.")
 
 if __name__=="__main__":
     main()
